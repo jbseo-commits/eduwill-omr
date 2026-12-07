@@ -29,7 +29,8 @@ for(const file of ['omr-v2.html','omr.html']){
     }
     // 2026-11-04: 2025 여섯 종(경기·단국죽전 오전/오후·명지·숙명 A/B)이 원본 머리글
     // 배점표로 확인돼 균등 폴백에서 실제 배점으로 넘어갔다. 87/67 → 81/73.
-    assert.equal(fallback,81);assert.equal(verified,73);
+    // 2026 숭실대 인문계는 입학처 배점표를 등록해 실제 배점으로 채점한다.
+    assert.equal(fallback,80);assert.equal(verified,74);
   });
   test(file+': thirty of forty gives 75/100 points and retains the independent correct count',()=>{
     for(const stem of ['가톨릭대학교_인문계_A형','서울여자대학교_영어_오전반','홍익대학교_서울_인문_A형']){

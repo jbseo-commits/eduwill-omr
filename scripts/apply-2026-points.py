@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the 2026 weights verified against the two user-provided PDF books."""
+"""Apply the 2026 weights verified against recorded PDF sources."""
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -59,14 +59,15 @@ def main():
                 or sum(Decimal(str(v)) for v in items) != Decimal(str(exam['total']))):
             raise ValueError('Incomplete or inconsistent verified points: ' + exam['school'])
         source = dict(proof['sources'][exam['source']])
-        source.update(path=source['file_name'], pdf_pages=exam['pdf_pages'], verified_at=proof['verified_at'],
-                      printed_notice=f"제공 해설집 문항별 배점 · {n}문항, 총 {exam['total']:g}점")
+        source.update(path=source['file_name'], pdf_pages=exam['pdf_pages'])
+        source.setdefault('verified_at', proof['verified_at'])
+        source.setdefault('printed_notice', f"제공 해설집 문항별 배점 · {n}문항, 총 {exam['total']:g}점")
         record = dict(items=items, total=exam['total'], n=n, has=True, full=True, rate=1.0, source=source)
         if 'wrong_penalty_ratio' in exam:
             record['wrong_penalty_ratio'] = exam['wrong_penalty_ratio']
         records[exam['school']] = record
-    if len(records) != 9:
-        raise ValueError('Expected all nine verified 2026 exam variants')
+    if len(records) != 10:
+        raise ValueError('Expected all ten verified 2026 exam variants')
     pending = []
     for name, marker in [('omr-v2.html', 'const ALL='), ('omr.html', 'const ALL='), ('cumulative.html', 'window.EXAMDB=')]:
         path = ROOT / name
@@ -102,7 +103,7 @@ def main():
     # Preflight both applications before writing either; keep their original CRLF bytes.
     for path, updated in pending:
         path.write_bytes(updated)
-        print(path.name + ': nine verified 2026 exam variants applied')
+        print(f'{path.name}: {len(records)} verified 2026 exam variants applied')
 
 
 if __name__ == '__main__':
